@@ -1,0 +1,42 @@
+{
+  "title": "Improved zero-free disks for chromatic polynomials via centered forest cancellation and private-color weights",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "publication_date": "2026-12-11",
+  "version": "1.0.0",
+  "doi": "10.5281/zenodo.25068878",
+  "description": "<p>We establish improved complex zero-free disk bounds for the chromatic polynomial of finite simple graphs of maximum degree at most Δ. For general graphs with Δ ≥ 3, all chromatic roots satisfy |q| &lt; 3.827(Δ − 1) (and |q| &lt; 3.827Δ for all Δ ≥ 1), improving the 4.25Δ bound of Bencs and Regts, alongside refined finite-degree bounds K₃ ≤ 2.080, K₄ ≤ 2.535, K₅ ≤ 2.805, K₆ ≤ 2.985, K₂₀ ≤ 3.607, and K₁₀₀ ≤ 3.78873. For claw-free graphs with Δ ≥ 2 and pair independence ratio κ ∈ [0, 1], all chromatic roots satisfy |q| &lt; min{3.074, 2.625 + 0.458κ}Δ, improving the 3.81Δ bound of Bencs and Regts and the 3.802747Δ and 3.595574Δ bounds of Fialho and Procacci. For graphs of girth at least 21,000,002, all chromatic roots satisfy |q| &lt; 3.590Δ, strictly below the limiting barrier Δ/W(e⁻¹) ≈ 3.59112148Δ.</p><p>The general and claw-free bounds combine exact neighborhood inclusion-exclusion with a half-sum averaging of good and bad restricted acyclic-orientation forests, extracting the single-vertex deletion ratio into a multi-center complex projection. The large-girth bound pairs a phase-dependent edge-hitting tree test with a near-positive-axis zero-free lemma proved using negative private-color weights.</p>",
+  "keywords": [
+    "chromatic polynomial",
+    "complex chromatic zeros",
+    "zero-free region",
+    "acyclic orientation",
+    "claw-free graphs",
+    "large girth"
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/chromatic-polynomial-zero-free-disks-below-four-delta",
+      "scheme": "url",
+      "relation": "isSupplementTo"
+    },
+    {
+      "identifier": "10.5281/zenodo.25068877",
+      "scheme": "doi",
+      "relation": "isVersionOf"
+    }
+  ]
+}

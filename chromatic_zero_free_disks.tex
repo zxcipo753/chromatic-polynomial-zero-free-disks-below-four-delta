@@ -1,0 +1,763 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\usetikzlibrary{arrows.meta,patterns}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\DeclareMathOperator{\ao}{ao}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{Improved zero-free disks for chromatic polynomials via centered forest cancellation and private-color weights}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove improved complex zero-free disk bounds for the chromatic polynomial $\chi_G(q)$ of finite simple graphs $G$ of maximum degree $\Delta$:
+\begin{enumerate}
+  \item For every graph of maximum degree $\Delta \ge 3$, $\chi_G(q) \neq 0$ whenever $|q| \ge 3.827(\Delta - 1)$ (and $|q| \ge 3.827\Delta$ for all $\Delta \ge 1$), improving the bound $4.25\Delta$ of Bencs and Regts. We also refine the finite-degree constants $K_\Delta$ for $\Delta \in \{3,4,5,6,20,100\}$ (for instance $K_3 \le 2.080$ and $K_6 \le 2.985$).
+  \item For every claw-free graph of maximum degree $\Delta \ge 2$ and pair independence ratio $\kappa \in [0,1]$, $\chi_G(q) \neq 0$ whenever $|q| \ge \min\{3.074,\; 2.625 + 0.458\kappa\}\Delta$, improving the bounds $3.81\Delta$ of Bencs and Regts and $3.802747\Delta$ (and $3.595574\Delta$ for $(K_{1,3}, C_4, K_4-e)$-free graphs) of Fialho and Procacci.
+  \item For every graph of maximum degree $\Delta \ge 1$ and girth at least $21{,}000{,}002$, $\chi_G(q) \neq 0$ whenever $|q| \ge 3.590\Delta$. Since $3.590 < 1/W(e^{-1}) \approx 3.591121$, this strictly breaks the limiting large-girth barrier $1/W(e^{-1})$ of Bencs and Regts.
+\end{enumerate}
+The general and claw-free improvements combine exact neighborhood inclusion--exclusion with a half-sum averaging of good and bad restricted acyclic-orientation forests, extracting the single-vertex deletion ratio into a multi-center complex projection. The large-girth improvement bypasses the worst positive-real phase of the tree-generating-function barrier via a separate near-positive-axis zero-free lemma using negative private-color weights.
+\end{abstract}
+
+\section{Introduction}
+
+Throughout this paper, a graph $G = (V, E)$ is finite, simple, and loopless, with maximum degree $\Delta = \Delta(G)$. Its chromatic polynomial $\chi_G(q)$ is the unique monic polynomial of degree $|V|$ equal to the number of proper $q$-colorings of $G$ for every positive integer $q$. Following Sokal's theorem~\cite{sokal01} establishing a linear zero-free disk $|q| > 7.97\Delta$ (confirming conjectures of Biggs, Damerell, and Sands~\cite{bds72} and Brenti, Royle, and Wagner~\cite{brw94}), the constant in $|q| > C\Delta$ was successively improved to $6.91\Delta$ by Fern\'andez and Procacci~\cite{fp08} and Jackson and Sokal~\cite{js10}, to $5.94\Delta$ by Jenssen, Patel, and Regts~\cite{jpr24}, and to $4.25\Delta$ by Bencs and Regts~\cite{br26}. Alongside general graphs, Bencs and Regts~\cite{br26} established the limiting large-girth bound $K_{\Delta,\infty} \le 1/W(e^{-1}) \approx 3.591121$ (where $W$ denotes the principal branch of the Lambert $W$-function) and the claw-free bound $3.81\Delta$, while Fialho and Procacci~\cite{fp26} refined the claw-free bound to $3.802747\Delta$ (parameterized by the pair independence ratio $\kappa$) and to $3.595574\Delta$ when induced squares ($C_4$) and diamonds ($K_4 - e$) are also forbidden. Via Barvinok's interpolation method~\cite{bar16,pr17}, every enlargement of the zero-free disk yields a deterministic polynomial-time approximation scheme (FPTAS) for $\chi_G(q)$ on bounded-degree graphs in the corresponding region.
+
+All of these bounds sit well above the known lower bounds: $K_{\Delta+1}$ has a chromatic root at $\Delta$, and complete bipartite graphs $K_{\Delta,\Delta}$ have complex chromatic roots of modulus at least $1.59\Delta$ for large $\Delta$~\cite{rs15}. Both Sokal's half-plane conjecture ($\Re q > \Delta$ zero-free~\cite{jac03,sokal05}) and Royle's conjecture that $K_{\Delta,\Delta}$ is extremal~\cite{roy09} remain open.
+
+\paragraph{Why existing tree-generating-function methods stall, and our two new ingredients.}
+Previous inductive arguments bound $\chi_G/\chi_{G-v}$ or $F_G/F_{G\setminus e}$ by expanding around a single trivial center ($1$ or $1-1/q$) and applying the triangle inequality to the entire error sum of rooted trees. Two structural losses occur in this paradigm. First, in vertex-deletion expansions for nonadjacent neighbor pairs $\{u, w\} \subseteq N_G(v)$, bounding the deviation of $\chi_{(G-v)/\{u,w\}}/\chi_{G-v}$ from $1/q$ solely by the bad-tree sum discards half the cancellation available from knowing the full unrestricted sum, and ignores that the singleton choice $\{u\}$ shifts the natural center from $1/q$ toward $\tfrac{1}{2}(1/q + \chi_{G-v-u}/\chi_{G-v}) \approx \tfrac{1}{2}(1/q + 1/(q - \deg_{G-v}(u)))$. Averaging the full sum with the signed difference of good and bad restricted acyclic-orientation forests both halves the tree error and extracts the vertex-deletion ratio with a \emph{positive} coefficient; projecting the resulting multi-center sum onto the direction of $q$ shows that its worst complex phase still lies at $\arg q = 0$.
+
+Second, in the large-girth limit $g \to \infty$, the edge-ratio bound $|1 - 1/q|$ attains its minimum $1 - 1/|q|$ precisely on the positive real ray $\arg q = 0$, pinning the absolute tree-generating-function method tightly at the fixed point $c = e^{1 + 1/c}$, i.e., $c = 1/W(e^{-1}) \approx 3.59112148$. Away from the positive real axis, $\cos(\arg q)$ drops strictly below $1$ and the tree bound immediately improves below $3.590\Delta$. To seal the narrow window around the positive real ray without relying on large girth, we introduce a generalized partition polynomial $Z_J(B; s)$ allowing each vertex $u$ a private compatible choice of negative integer weight $-s_u$ subject to a degree-plus-weight slot budget $s_u + \deg_J(u) + \ind_{u \in B} \le \Delta$. Replacing a color-1 forbiddance at $u$ by a unit private-weight shift expands the residual into a first-hit sum that deletes \emph{two} vertices, closing a self-contained complex sector and disk induction near $q \approx 3.59\Delta$ for all $\Delta \ge 100$.
+
+\subsection{Main results}
+
+Before stating our theorems, we dispose of graphs with $\Delta \le 1$: a graph of maximum degree $0$ has $\chi_G(q) = q^{|V|}$, and a graph of maximum degree $1$ is a disjoint union of isolated vertices and isolated edges, so its chromatic roots lie in $\{0, 1\}$. In particular, all chromatic roots for $\Delta = 1$ lie in the closed disk $|q| \le 1$, and for $\Delta = 0$ the unique root is $0$ (a zero-radius containing disk does not assert $\chi_G(0) \neq 0$). Throughout the theorems below we therefore assume $\Delta \ge 1$, and for claw-free pair-independence statements $\Delta \ge 2$ so that $\lfloor \Delta^2/4 \rfloor \ge 1$.
+
+\begin{theorem}[General graphs]\label{thm:general}
+Let $G$ be a graph of maximum degree at most $\Delta$.
+\begin{enumerate}
+  \item If $\Delta \ge 3$ and $q \in \C$ satisfies $|q| \ge 3.827(\Delta - 1)$, then $\chi_G(q) \neq 0$.
+  \item If $\Delta \ge 1$ and $q \in \C$ satisfies $|q| \ge 3.827\Delta$, then $\chi_G(q) \neq 0$.
+\end{enumerate}
+\end{theorem}
+
+For a graph $G$ of maximum degree at most $\Delta \ge 2$, let $I_v$ denote the set of unordered nonadjacent pairs in $N_G(v)$, and define the \emph{pair independence ratio}~\cite{fp26} by
+\[
+  \kappa(G) := \max_{v \in V(G)} \frac{|I_v|}{\lfloor \Delta^2 / 4 \rfloor}.
+\]
+When $G$ is claw-free (no induced $K_{1,3}$), the complement of $G[N_G(v)]$ is triangle-free, so Mantel's theorem gives $|I_v| \le \lfloor \deg_G(v)^2/4 \rfloor \le \lfloor \Delta^2/4 \rfloor$ and hence $\kappa(G) \in [0, 1]$.
+
+\begin{theorem}[Claw-free graphs]\label{thm:clawfree}
+Let $G$ be a claw-free graph of maximum degree at most $\Delta \ge 2$ and pair independence ratio at most $\kappa \in [0, 1]$. If $q \in \C$ satisfies
+\[
+  |q| \ge \min\{3.074,\; 2.625 + 0.458\kappa\}\,\Delta,
+\]
+then $\chi_G(q) \neq 0$. Moreover, if $\kappa = 0$, then every chromatic root satisfies $|q| \le \Delta$.
+\end{theorem}
+
+At $\kappa = 1$, Theorem~\ref{thm:clawfree} yields $|q| \ge 3.074\Delta$ for all claw-free graphs, improving both $3.81\Delta$~\cite{br26} and $3.802747\Delta$~\cite{fp26}, as well as the bound $3.595574\Delta$ of~\cite{fp26} for $(K_{1,3}, C_4, K_4 - e)$-free graphs without forbidding squares or diamonds. At every positive entry $\kappa \in \{0.1, 0.2, \dots, 1.0\}$ in Table~1 of~\cite{fp26}, our bound $\min\{3.074,\, 2.625 + 0.458\kappa\}$ lies strictly below both $C^0_\kappa$ and $C^1_\kappa$ of~\cite{fp26} (and remains strictly below $3\Delta$ for all $\kappa \le 0.81$).
+
+For small $\Delta$, let $K_\Delta$ denote the smallest constant such that every graph $G$ with $\Delta(G) \le \Delta$ has all chromatic roots in the disk $|q| \le K_\Delta \Delta$.
+
+\begin{theorem}[Finite-degree bounds]\label{thm:smalldelta}
+For $\Delta \in \{3, 4, 5, 6, 20, 100\}$, the constant $K_\Delta$ satisfies the upper bounds in Table~\ref{tab:smalldelta}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Upper bounds on $K_\Delta$ for general graphs compared with Table~1 of Bencs and Regts~\cite{br26}. Entries for $\Delta \le 20$ are certified by Proposition~\ref{prop:finitedeg} with the displayed parameter $B$; the entry $\Delta = 100$ follows directly from Theorem~\ref{thm:general} via $3.827 \cdot 99/100 = 3.78873$.}
+\label{tab:smalldelta}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$\Delta$ & $3$ & $4$ & $5$ & $6$ & $20$ & $100$ \\
+\midrule
+Bencs--Regts~\cite{br26} & $2.321$ & $2.816$ & $3.107$ & $3.298$ & $3.965$ & $4.192$ \\
+This paper ($K_\Delta \le$) & $2.080$ & $2.535$ & $2.805$ & $2.985$ & $3.607$ & $3.78873$ \\
+Parameter $B$ & $0.81$ & $0.415$ & $0.28$ & $0.21$ & $0.047$ & (Theorem~\ref{thm:general}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, let $K_{\Delta, g}$ be the corresponding optimal constant over graphs of maximum degree at most $\Delta$ and girth at least $g$, and $K_{\Delta, \infty} := \lim_{g \to \infty} K_{\Delta, g}$.
+
+\begin{theorem}[Breaking the $1/W(e^{-1})$ large-girth barrier]\label{thm:largegirth}
+For every graph $G$ of maximum degree at most $\Delta \ge 1$ and girth at least $21{,}000{,}002$, and every $q \in \C$ with $|q| \ge 3.590\Delta$, we have $\chi_G(q) \neq 0$. In particular,
+\[
+  \sup_{\Delta \ge 3} K_{\Delta, \infty} \le 3.590 < \frac{1}{W(e^{-1})} \approx 3.59112148.
+\]
+\end{theorem}
+
+The explicit girth $21{,}000{,}002$ is sufficient rather than optimal; we also record refined finite-$\Delta$ limiting entries $K_{\Delta,\infty}$ in Proposition~\ref{prop:finitegirth} beating each entry of Table~2 of~\cite{br26}.
+
+\paragraph{Organization.}
+Section~\ref{sec:identities} proves the exact neighborhood inclusion--exclusion identity and the restricted acyclic-orientation forest expansions. Section~\ref{sec:majorants} derives the tree majorants and the half-sum good/bad cancellation lemmas. Section~\ref{sec:centers} establishes the multi-center complex projection and proves Theorems~\ref{thm:general} and~\ref{thm:clawfree}. Section~\ref{sec:smalldelta} proves Theorem~\ref{thm:smalldelta}. Section~\ref{sec:largegirth} develops the negative-private-color-weight near-positive-axis lemma, proves Theorem~\ref{thm:largegirth} together with the finite-$\Delta$ large-girth bounds, and concludes in Section~\ref{sec:verification} with notes on the companion exact-rational verifier.
+
+\section{Exact identities and restricted acyclic-orientation forests}\label{sec:identities}
+
+For a graph $H$ and a nonempty independent set $U \subseteq V(H)$, let $H/U$ denote the simple graph obtained by identifying all vertices of $U$ into a single vertex and simplifying any resulting parallel edges (since $U$ is independent, no loops arise, and parallel edges impose no extra coloring constraints). When $\chi_H(q) \neq 0$, write
+\[
+  P_H(U) := \frac{\chi_{H/U}(q)}{\chi_H(q)}, \qquad R_{H, u} := \frac{\chi_{H-u}(q)}{\chi_H(q)} \quad (u \in V(H)),
+\]
+and for a vertex $v \in V(G)$ with $H = G - v$, write $D_{G, v} := \chi_G(q)/\chi_H(q) = R_{G, v}^{-1}$. All identities below are established first as polynomial identities by counting proper $q$-colorings at all sufficiently large positive integers $q$, and hence hold identically in $\C$; ratios are formed only when denominators are already known to be nonzero.
+
+\begin{proposition}[Neighborhood inclusion--exclusion]\label{prop:incexc}
+Let $G$ be a graph, $v \in V(G)$ of degree $d = \deg_G(v)$, and $H = G - v$. Then as polynomials in $q$,
+\begin{equation}\label{eq:incexc}
+  \chi_G(q) = (q - d)\chi_H(q) + \sum_{k \ge 2} (-1)^k \sum_{\substack{U \subseteq N_G(v)\text{ independent} \\ |U| = k}} \chi_{H/U}(q).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $q \in \N$ be a positive integer and fix a proper $q$-coloring $\varphi$ of $H$. The number of extensions of $\varphi$ to $G$ is $q - c(\varphi)$, where $c(\varphi)$ is the number of distinct colors appearing on $N_G(v)$. For each color $j \in \{1, \dots, q\}$, let $A_j = \varphi^{-1}(j) \cap N_G(v)$ and $m_j = |A_j|$. If $m_j > 0$, then $\sum_{\varnothing \neq U \subseteq A_j} (-1)^{|U|-1} = 1 - (1 - 1)^{m_j} = 1$, while for $m_j = 0$ the sum is $0$. Because $\varphi$ is proper, any monochromatic subset $U \subseteq N_G(v)$ is independent. Summing over all colors $j$ gives
+\[
+  q - c(\varphi) = q - \sum_{\substack{\varnothing \neq U \subseteq N_G(v)\text{ independent}}} (-1)^{|U|-1}\,\ind[\varphi\text{ is constant on } U].
+\]
+Summing over all proper $q$-colorings $\varphi$ of $H$, the singleton subsets contribute $-d\chi_H(q)$, and for each independent $U$ of size $k \ge 2$ the colorings of $H$ constant on $U$ are in bijection with proper $q$-colorings of $H/U$. Thus~\eqref{eq:incexc} holds for all $q \in \N$, hence as a polynomial identity.
+\end{proof}
+
+Let $\ao(K)$ denote the number of acyclic orientations of a graph $K$ (with $\ao(\varnothing) = 1$), and for $u \in V(K)$ let $\ao(K, u)$ denote the number of acyclic orientations of $K$ having $u$ as their \emph{unique sink} (out-degree $0$ at $u$, and positive out-degree at every $w \in V(K) \setminus \{u\}$; note $\ao(K, u) = 0$ whenever $K$ is disconnected).
+
+\begin{lemma}[Chromatic shift convolution]\label{lem:conv}
+For every graph $J$,
+\begin{equation}\label{eq:conv}
+  \chi_J(q - 1) = \sum_{L \subseteq V(J)} (-1)^{|L|} \ao(J[L])\,\chi_{J - L}(q).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For positive integers $p, q$, partitioning a palette of $p + q$ colors into a $p$-palette and a $q$-palette gives the convolution identity
+\[
+  \chi_J(p + q) = \sum_{L \subseteq V(J)} \chi_{J[L]}(p)\,\chi_{J - L}(q),
+\]
+which holds identically for all $p, q \in \C$. Setting $p = -1$, it remains to check Stanley's evaluation $\chi_K(-1) = (-1)^{|V(K)|}\ao(K)$ for every graph $K$. Define $f(K) = (-1)^{|V(K)|}\ao(K)$ and consider the convolution $(f * \chi(\cdot; 1))(K) = \sum_{L \subseteq V(K)} f(K[L])\chi_{K-L}(1)$. Since $\chi_{K-L}(1) = 1$ if $I := V(K) \setminus L$ is independent and $0$ otherwise, we obtain
+\[
+  \sum_{\substack{I \subseteq V(K)\text{ independent}}} (-1)^{|V(K)| - |I|} \ao(K - I).
+\]
+Every pair $(I, \omega')$ with $I$ independent and $\omega'$ an acyclic orientation of $K - I$ extends uniquely to an acyclic orientation $\omega$ of $K$ by orienting all edges between $K - I$ and $I$ toward $I$; here $I$ is a subset of the sink set $T(\omega)$ of $\omega$. Conversely, for any acyclic orientation $\omega$ of $K$, every subset $I \subseteq T(\omega)$ is independent and yields such a pair. Thus the sum equals $\sum_{\omega} (-1)^{|V(K)|} \sum_{I \subseteq T(\omega)} (-1)^{-|I|}$, which equals $1$ for $K = \varnothing$ and vanishes for $V(K) \neq \varnothing$ since every acyclic orientation of a nonempty finite graph has $T(\omega) \neq \varnothing$. Because $\chi(\cdot; -1) * \chi(\cdot; 1) = \chi(\cdot; 0) = \ind_{V = \varnothing}$ and the convolution inverse of $\chi(\cdot; 1)$ is unique by induction on $|V(K)|$ (the empty-set term is $1$), we conclude $\chi_K(-1) = f(K)$, proving~\eqref{eq:conv}.
+\end{proof}
+
+We now state the exact restricted-forest expansion rules. Let $H$ be a graph and let $U = (u_1, \dots, u_k)$ be an ordered tuple of $k \ge 1$ pairwise nonadjacent vertices of $H$. Write $N_H[w] := N_H(w) \cup \{w\}$ for the closed neighborhood of $w$ in $H$. For $r \in \{k-1, k\}$, call a tuple $(S_1, \dots, S_r)$ of pairwise disjoint subsets of $V(H)$ \emph{$U$-admissible} if for every $1 \le j \le r$:
+\begin{enumerate}
+  \item $u_j \in S_j$, and
+  \item $S_j \cap N_H[u_\ell] = \varnothing$ for all $\ell$ with $j < \ell \le k$.
+\end{enumerate}
+Equivalently, $S_j$ is chosen in $H_j := H - (S_1 \cup \dots \cup S_{j-1})$ so that $u_j \in S_j$ and $S_j$ avoids the closed neighborhoods of all later roots $u_{j+1}, \dots, u_k$. Write $S_{\cup} := S_1 \cup \dots \cup S_r$.
+
+\begin{proposition}[Restricted acyclic-orientation forest rules]\label{prop:forests}
+Let $H$ be a graph and $U = (u_1, \dots, u_k)$ an ordered independent set in $H$. Then as polynomials in $q$:
+\begin{enumerate}
+  \item \emph{(All roots expanded.)}
+  \begin{equation}\label{eq:allroots}
+    \frac{\chi_{H/U}(q)}{q} = \sum_{\substack{(S_1, \dots, S_k) \\ U\text{-admissible}}} \left(\prod_{j=1}^k (-1)^{|S_j|-1} \ao(H[S_j], u_j)\right) \chi_{H - S_{\cup}}(q).
+  \end{equation}
+  \item \emph{(Last root unexpanded.)}
+  \begin{equation}\label{eq:lastunexp}
+    \chi_{H/U}(q) = \sum_{\substack{(S_1, \dots, S_{k-1}) \\ U\text{-admissible}}} \left(\prod_{j=1}^{k-1} (-1)^{|S_j|-1} \ao(H[S_j], u_j)\right) \chi_{H - S_{\cup}}(q),
+  \end{equation}
+  where for $k = 1$ the empty tuple gives $\chi_H(q) = \chi_{H/\{u_1\}}(q)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Fix a positive integer $q$. Proper $q$-colorings of $H$ in which every vertex of $U$ receives color $1$ are counted by $\chi_{H/U}(q)/q$ by color symmetry. Partitioning by the exact independent set $I \supseteq U$ of vertices receiving color $1$ and applying Lemma~\ref{lem:conv} to $H - I$ yields
+\[
+  \frac{\chi_{H/U}(q)}{q} = \sum_{\substack{U \subseteq I \subseteq V(H) \\ I\text{ independent}}} \chi_{H - I}(q - 1)
+  = \sum_{\substack{U \subseteq I \subseteq V(H) \\ I\text{ independent}}} \sum_{K \subseteq V(H) \setminus I} (-1)^{|K|} \ao(H[K])\,\chi_{H - (I \cup K)}(q).
+\]
+Set $L = I \cup K$. As in Lemma~\ref{lem:conv}, pairs $(I, \omega')$ with $I$ independent and $\omega'$ an acyclic orientation of $H[L \setminus I]$ correspond bijectively to pairs $(\omega, I)$ where $\omega$ is an acyclic orientation of $H[L]$ and $I \subseteq T(\omega)$ is a subset of its sink set. Hence the coefficient of $\chi_{H - L}(q)$ is
+\[
+  \sum_{\omega\text{ acyclic on } H[L]} \sum_{U \subseteq I \subseteq T(\omega)} (-1)^{|L| - |I|}.
+\]
+The inner sum vanishes unless $T(\omega) = U$, in which case it equals $(-1)^{|L| - |U|}$. Thus $\chi_{H/U}(q)/q$ sums $(-1)^{|L|-|U|} \chi_{H-L}(q)$ over all $L \supseteq U$ and all acyclic orientations $\omega$ of $H[L]$ with exact sink set $U$.
+
+To factor each such $(L, \omega)$, assign every $x \in L$ the index $j(x) \in \{1, \dots, k\}$ of the \emph{largest} $\ell$ such that $u_\ell$ is reachable from $x$ by a directed path in $\omega$ (including the zero-length path from $u_\ell$ to itself). Put $S_j := \{x \in L : j(x) = j\}$. On every directed edge $a \to b$ in $\omega$, any sink reachable from $b$ is also reachable from $a$, so $j(a) \ge j(b)$; hence cross edges between distinct $S_j$ are oriented from higher index to lower index. In particular, every path from $x \in S_j$ to $u_j$ stays inside $S_j$, so $\omega|_{S_j}$ is acyclic with unique sink $u_j$. Moreover, no $x \in S_j$ can lie in $N_H[u_\ell]$ for $\ell > j$: since $u_\ell$ is a sink, an edge $\{x, u_\ell\}$ would be oriented $x \to u_\ell$, forcing $j(x) \ge \ell$. Thus $(S_1, \dots, S_k)$ is $U$-admissible.
+
+Conversely, given a $U$-admissible tuple $(S_1, \dots, S_k)$ and acyclic orientations $\omega_j$ on $H[S_j]$ with unique sink $u_j$, orient all edges of $H[S_\cup]$ between distinct blocks from higher index to lower index. Since cross edges strictly decrease the block index, the resulting orientation $\omega$ is acyclic. No vertex $u_\ell$ receives an outgoing edge to any earlier block $S_j$ ($j < \ell$) because $S_j \cap N_H[u_\ell] = \varnothing$, and no outgoing edge goes to a later block; hence $T(\omega) = U$. Every $x \in S_j$ reaches $u_j$ inside $S_j$ and cannot reach any $u_\ell$ with $\ell > j$ because block indices never increase along directed paths. This establishes a bijection preserving $|L| - |U| = \sum_{j=1}^k (|S_j| - 1)$, proving~\eqref{eq:allroots}.
+
+Finally, for $k = 1$, equation~\eqref{eq:allroots} states that for any remaining graph $H'$ and any $w \in V(H')$,
+\[
+  \sum_{S \ni w} (-1)^{|S|-1} \ao(H'[S], w)\,\chi_{H' - S}(q) = \frac{\chi_{H'}(q)}{q}.
+\]
+Applying this identity to the inner sum over $S_k$ in~\eqref{eq:allroots} (with $H' = H - (S_1 \cup \dots \cup S_{k-1})$ and $w = u_k$) multiplies the right-hand side by $q$ and proves~\eqref{eq:lastunexp}.
+\end{proof}
+
+Two immediate consequences of Proposition~\ref{prop:forests} drive our analysis. First, if $U = (u_1, \dots, u_{k-1}, w)$ and $U' = (u_1, \dots, u_{k-1})$ ($k \ge 2$), then the right-hand side of~\eqref{eq:lastunexp} for $U$ consists precisely of those terms in~\eqref{eq:allroots} for $U'$ whose sets $S_1, \dots, S_{k-1}$ avoid $N_H[w]$ (the \emph{good} terms), while the complementary \emph{bad} terms hit $N_H[w]$. Dividing by $\chi_H(q)$ gives:
+\[
+  P_H(U) = G_{\mathrm{good}}, \qquad G_{\mathrm{good}} + G_{\mathrm{bad}} = \frac{P_H(U')}{q}.
+\]
+In particular, for a nonadjacent pair $U = (u, w)$, $U' = (u)$ has $P_H(U') = 1$, and a connected set $S \ni u$ meets $N_H[w]$ if and only if $S$ meets the open neighborhood $N_H(w)$; hence
+\begin{equation}\label{eq:pairhit}
+  \frac{1}{q} - P_H(\{u, w\}) = \sum_{\substack{S \ni u \\ S \cap N_H(w) \neq \varnothing}} (-1)^{|S|-1} \ao(H[S], u)\,\frac{\chi_{H - S}(q)}{\chi_H(q)},
+\end{equation}
+with no extra factor of $q$ and requiring only induced subgraphs of $H$.
+
+Second, to bound $\ao(H[S], u)$ by rooted trees with independent sibling sets (as in~\cite{br26,gz83}), fix an arbitrary linear order on $V(H)$. Given an acyclic orientation $\omega$ of $H[S]$ with unique sink $u$, form peeling levels $V_0 = \{u\}$ and, inductively, let $V_{r+1}$ be the set of sinks of $\omega$ after deleting $V_0 \cup \dots \cup V_r$. Each $V_r$ is an independent set in $H[S]$, and every vertex $x \in V_{r+1}$ has at least one outgoing edge to $V_r$ (otherwise $x$ would have been a sink at step $r$). Joining each $x \in V_{r+1}$ to its least neighbor in $V_r$ produces a rooted spanning tree $T = \phi(\omega)$ of $H[S]$ rooted at $u$ in which every level $V_r$ (in particular, every sibling set) is independent in $H$. The map $\phi$ is injective: tree distances from $u$ recover the partition $V_0, V_1, \dots$, and every edge of $H[S]$ connects distinct levels and must be oriented from higher level to lower level.
+
+\section{Tree majorants and half-sum cancellation}\label{sec:majorants}
+
+Let $N > 0$ be a real degree scale (not necessarily integral). Suppose we are in a graph $H$ in which every root $u_j$ being expanded has degree at most $N$ in its remaining graph, every non-root vertex of a tree loses its parent and then has degree at most $N$ in the remaining graph, and every induced subgraph $J \subseteq H$ satisfies $|R_{J, x}| \le t := M/N$ for every vertex $x$ of degree at most $N$ in $J$. Deleting the root first and then every non-root vertex after its parent yields $|\chi_{H-S}/\chi_H| \le t^{|S|}$ by telescoping.
+
+\begin{lemma}[Rooted stable-tree majorant]\label{lem:tree}
+Let $b > 0$, set $M = b/h$, and suppose either
+\begin{equation}\label{eq:hchoice}
+  h \ge e^b \quad\text{(general graphs)} \qquad\text{or}\qquad h = 1 + b + \frac{\kappa b^2}{4} \quad\text{(claw-free graphs with } N \ge \Delta \ge 2\text{)}.
+\end{equation}
+Under the hypotheses above, for every graph $J \subseteq H$ and every root $u \in V(J)$ of degree $d' \le N$:
+\begin{enumerate}
+  \item The total absolute weight of single-root expansions at $u$ satisfies
+  \[
+    \sum_{S \ni u} \ao(J[S], u)\, t^{|S|} \le \frac{b}{N}.
+  \]
+  \item The nontrivial single-root expansions ($|S| \ge 2$) satisfy
+  \[
+    \sum_{\substack{S \ni u \\ |S| \ge 2}} \ao(J[S], u)\, t^{|S|} \le \frac{b - M}{N}.
+  \]
+  Moreover, if $d' = xN$ ($x \in [0, 1]$), then in the general case and in the claw-free case with $\kappa$ set to $1$ (so $h = 1 + b + b^2/4$), this improves to
+  \[
+    \sum_{\substack{S \ni u \\ |S| \ge 2}} \ao(J[S], u)\, t^{|S|} \le \frac{x(b - M)}{N}.
+  \]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By the injective tree map $\phi$ from Section~\ref{sec:identities}, it suffices to bound $\mathcal{S}_r(J, u) := \sum_{T} t^{|V(T)| - 1}$ over rooted trees $T$ in $J$ rooted at $u$ of height at most $r$ whose sibling sets are independent in $J$. We prove $\mathcal{S}_r(J, u) \le h$ by induction on $r \ge 0$. For $r = 0$, the unique tree is $\{u\}$ and $\mathcal{S}_0(J, u) = 1 \le h$. For $r \ge 1$, choosing an independent child set $W \subseteq N_J(u)$ and dropping disjointness among the subtrees rooted at $w \in W$ in $J - u$ (where each $w$ has degree at most $N$) gives
+\[
+  \mathcal{S}_r(J, u) \le \sum_{\substack{W \subseteq N_J(u)\text{ ind.}}} \prod_{w \in W} \bigl(t\,\mathcal{S}_{r-1}(J - u, w)\bigr) \le \sum_{\substack{W \subseteq N_J(u)\text{ ind.}}} \left(\frac{b}{N}\right)^{|W|},
+\]
+since $t h = b/N$. In the general case, the right-hand side is at most $(1 + b/N)^{d'} \le e^{b d'/N} \le e^b \le h$. In the claw-free case, every independent subset $W \subseteq N_J(u)$ has size $0, 1$, or $2$; the number of independent pairs in $N_J(u)$ is bounded both by the original-graph cap $\kappa \lfloor \Delta^2/4 \rfloor \le \kappa N^2/4$ (since $N_J(u) \subseteq N_G(u)$ and $N \ge \Delta$) and by $(d')^2/4$ (since the complement of $J[N_J(u)]$ is triangle-free: summing $\deg_{\bar{J}}(a) + \deg_{\bar{J}}(b) \le d'$ over its $m$ edges gives $\sum_a \deg_{\bar{J}}(a)^2 \le d' m$, while Cauchy--Schwarz gives $(2m)^2 \le d' \sum_a \deg_{\bar{J}}(a)^2$). Hence
+\[
+  \mathcal{S}_r(J, u) \le 1 + d'\frac{b}{N} + \frac{\kappa N^2}{4}\left(\frac{b}{N}\right)^2 \le 1 + b + \frac{\kappa b^2}{4} = h.
+\]
+Multiplying $\mathcal{S}_r(J, u) \le h$ by the root-deletion factor $t = M/N$ and using $M h = b$ proves (1).
+
+Subtracting the empty child set ($W = \varnothing$, weight $1$) before multiplying by $t$ yields $t(h - 1) = (b - M)/N$, proving the first claim of (2). For $d' = xN \in [0, N]$, in the general case we have $(1 + b/N)^{xN} - 1 \le e^{bx} - 1 \le x(e^b - 1) \le x(h - 1)$ by convexity of $e^{bx}$ on $[0, 1]$. In the claw-free case with $h = 1 + b + b^2/4$, using the local Mantel bound $|I_u(J)| \le (d')^2/4 = x^2 N^2/4$ gives
+\[
+  \sum_{\substack{\varnothing \neq W \subseteq N_J(u)\text{ ind.}}} \left(\frac{b}{N}\right)^{|W|} \le bx + \frac{b^2 x^2}{4} \le x\left(b + \frac{b^2}{4}\right) = x(h - 1).
+\]
+Multiplying by $t = M/N$ gives $x(b - M)/N$ in both cases.
+\end{proof}
+
+\begin{lemma}[Half-sum good/bad cancellation]\label{lem:halfsum}
+Under the hypotheses of Lemma~\ref{lem:tree}, let $c := |q|/N > 0$ and define recursively
+\begin{equation}\label{eq:Lk}
+  L_1 := 1, \qquad L_k := \frac{1}{2}\left(b^{k-1} + \frac{L_{k-1}}{c}\right) \qquad (k \ge 2).
+\end{equation}
+Then for every independent set $U \subseteq V(H)$ of size $k \ge 1$ whose first $k - 1$ vertices satisfy the degree condition of Lemma~\ref{lem:tree}:
+\begin{enumerate}
+  \item $N^{k-1}|P_H(U)| \le L_k$ (and also the crude bound $N^{k-1}|P_H(U)| \le b^{k-1}$).
+  \item For every nonadjacent pair $U = \{u, w\}$ with $\deg_H(u) = xN \le N$,
+  \begin{equation}\label{eq:paircenter}
+    \left|2 P_H(\{u, w\}) - \frac{1}{q} - R_{H, u}\right| \le \frac{b - M}{N},
+  \end{equation}
+  and in the general case or the claw-free case with $\kappa$ set to $1$, the right-hand side strengthens to $x(b - M)/N$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $U = (u_1, \dots, u_{k-1}, w)$ and $U' = (u_1, \dots, u_{k-1})$. Expanding the first $k - 1$ roots sequentially via Lemma~\ref{lem:tree}(1) bounds the total absolute weight of all $U'$-admissible tuples $(S_1, \dots, S_{k-1})$ by $(b/N)^{k-1}$, immediately giving $N^{k-1}|P_H(U)| \le b^{k-1}$. Splitting the full expansion~\eqref{eq:allroots} for $U'$ into $G_{\mathrm{good}}$ (tuples avoiding $N_H[w]$) and $G_{\mathrm{bad}}$ (the remaining tuples), Proposition~\ref{prop:forests} gives $G_{\mathrm{good}} = P_H(U)$ and $G_{\mathrm{good}} + G_{\mathrm{bad}} = P_H(U')/q$. Hence
+\[
+  2 P_H(U) = (G_{\mathrm{good}} + G_{\mathrm{bad}}) + (G_{\mathrm{good}} - G_{\mathrm{bad}}) = \frac{P_H(U')}{q} + (G_{\mathrm{good}} - G_{\mathrm{bad}}).
+\]
+In $G_{\mathrm{good}} - G_{\mathrm{bad}}$, every $U'$-admissible tuple appears once with sign $\pm 1$, so $|G_{\mathrm{good}} - G_{\mathrm{bad}}| \le (b/N)^{k-1}$. Induction on $k$ yields $2 N^{k-1}|P_H(U)| \le L_{k-1}/c + b^{k-1}$, proving (1).
+
+For $U = (u, w)$, $U' = (u)$ has $P_H(U') = 1$. Since $u$ and $w$ are nonadjacent, the singleton set $S_1 = \{u\}$ avoids $N_H[w]$ and therefore belongs to $G_{\mathrm{good}}$, contributing $+R_{H, u}$ to $G_{\mathrm{good}} - G_{\mathrm{bad}}$ and leaving only nontrivial sets $|S_1| \ge 2$ in the residual difference:
+\[
+  2 P_H(\{u, w\}) - \frac{1}{q} - R_{H, u} = G_{\mathrm{good}}^{\ge 2} - G_{\mathrm{bad}}^{\ge 2}.
+\]
+Applying the triangle inequality and Lemma~\ref{lem:tree}(2) proves~\eqref{eq:paircenter} and its $x$-refined version.
+\end{proof}
+
+\section{Multi-center complex projection and Proofs of Theorems~\ref{thm:general} and~\ref{thm:clawfree}}\label{sec:centers}
+
+We first record the elementary single-center circle minimum used in Section~\ref{sec:smalldelta} and then establish the multi-center projection underlying Theorems~\ref{thm:general} and~\ref{thm:clawfree}.
+
+\begin{lemma}[Single-center circle minimum]\label{lem:singlecenter}
+Let $d \ge 0$, $0 \le i_2 \le d^2/2$, and $q \in \C$ with $Q := |q| \ge 2d$ and $Q > 0$. Then
+\[
+  \left|q - d + \frac{i_2}{q}\right| \ge Q - d + \frac{i_2}{Q}.
+\]
+\end{lemma}
+\begin{proof}
+Write $q = Q e^{i\theta}$ and $z = \cos\theta \in [-1, 1]$. Expanding the squared modulus gives
+\[
+  \left|Q e^{i\theta} - d + \frac{i_2}{Q} e^{-i\theta}\right|^2 = \left(Q - \frac{i_2}{Q}\right)^2 + d^2 + \frac{4 i_2}{1} z^2 - 2 d\left(Q + \frac{i_2}{Q}\right)z.
+\]
+The quadratic $g(z) = 4 i_2 z^2 - 2 d(Q + i_2/Q)z$ has derivative $g'(1) = 8 i_2 - 2 d Q - 2 d i_2 / Q \le 4 d^2 - 2 d Q \le 0$ since $i_2 \le d^2/2$ and $Q \ge 2d$. Because $g$ is convex ($4 i_2 \ge 0$), $g$ is nonincreasing on $[-1, 1]$ and attains its minimum at $z = 1$, where the modulus equals $Q - d + i_2/Q$.
+\end{proof}
+
+Now fix a degree scale $N > 0$, constants $b > 0$, $h$ from~\eqref{eq:hchoice}, $M = b/h$, $c > 1$, and $m = 1/2$ (general graphs) or $m = 1/4$ (claw-free graphs). Define upper constants $H_3, J$ by
+\[
+  H_3 \ge \sum_{k \ge 3} \frac{L_k}{k!},\quad J := \frac{L_2}{2} + H_3 \quad\text{(general)}, \qquad
+  H_3 := 0,\quad J := \frac{L_2}{4} \quad\text{(claw-free)},
+\]
+with $L_k$ from~\eqref{eq:Lk}.
+
+\begin{lemma}[Multi-center angular projection]\label{lem:multicenter}
+Suppose $c > 1$, $c M J \le 1$, and
+\begin{equation}\label{eq:angular}
+  \frac{m}{2c}\left(4 + \frac{4 - 3/c + 1/c^2}{(1 - 1/c)^3}\right) \le 1.
+\end{equation}
+Let $q = c N e^{i\theta} \in \C$, $0 \le d \le N$, $\alpha := d/N \in [0, 1]$, and suppose $i_2 = p N^2$ pairs $\pi_1, \dots, \pi_{i_2}$ with $p \le m\alpha^2$ are assigned real parameters $x_\ell \in [0, 1]$ ($1 \le \ell \le i_2$). Then
+\[
+  \frac{1}{N}\left|q - d + \frac{1}{2}\sum_{\ell=1}^{i_2}\left(\frac{1}{q} + \frac{1}{q - x_\ell N}\right)\right|
+  \ge c - \alpha + \frac{p}{c} + \frac{1}{2 N^2}\sum_{\ell=1}^{i_2} \frac{x_\ell}{c(c - x_\ell)}.
+\]
+\end{lemma}
+\begin{proof}
+Projecting onto the unit vector $e^{i\theta}$ (i.e., taking $\Re(e^{-i\theta}\cdot)$) yields
+\begin{align*}
+  W(\theta) &:= \frac{1}{N}\Re\!\left(e^{-i\theta}\left[q - d + \frac{1}{2}\sum_{\ell=1}^{i_2}\left(\frac{1}{q} + \frac{1}{q - x_\ell N}\right)\right]\right) \\
+  &\phantom{:}= c - \alpha\cos\theta + \frac{1}{2c N^2}\sum_{\ell=1}^{i_2}\left(\cos(2\theta) + \sum_{j=0}^\infty \left(\frac{x_\ell}{c}\right)^j \cos\bigl((j+2)\theta\bigr)\right),
+\end{align*}
+where the geometric series converges absolutely since $0 \le x_\ell / c \le 1/c < 1$. Compare $W(\theta)$ to its value at $\theta = 0$: the linear term gains $\alpha(1 - \cos\theta)$, while each cosine term loses $1 - \cos(k\theta) = \tfrac{1}{2}|1 - e^{ik\theta}|^2 \le \tfrac{1}{2}k^2|1 - e^{i\theta}|^2 = k^2(1 - \cos\theta)$. Using $x_\ell \le 1$ and the identity
+\[
+  \sum_{j=0}^\infty (j + 2)^2 r^j = \frac{4 - 3r + r^2}{(1 - r)^3} \qquad (0 \le r < 1),
+\]
+the total angular loss across all $p N^2$ pairs is at most
+\[
+  p\,\frac{1 - \cos\theta}{2c}\left(4 + \frac{4 - 3/c + 1/c^2}{(1 - 1/c)^3}\right) \le m\alpha\,(1 - \cos\theta)\cdot \frac{1}{2c}\left(4 + \frac{4 - 3/c + 1/c^2}{(1 - 1/c)^3}\right) \le \alpha(1 - \cos\theta),
+\]
+using $p \le m\alpha^2 \le m\alpha$ and~\eqref{eq:angular}. Therefore $W(\theta) \ge W(0)$. At $\theta = 0$, each pair contributes
+\[
+  \frac{1}{2N}\left(\frac{1}{cN} + \frac{1}{(c - x_\ell)N}\right) = \frac{1}{c N^2} + \frac{x_\ell}{2 N^2 c(c - x_\ell)},
+\]
+and summing over $\ell = 1, \dots, i_2$ gives the claimed lower bound.
+\end{proof}
+
+\begin{proposition}[Unified induction criterion]\label{prop:unified}
+Let $b > 0$, $h$ satisfy~\eqref{eq:hchoice}, $M = b/h$, $c > 1$, and suppose $c M J \le 1$ and~\eqref{eq:angular} hold. Set
+\begin{equation}\label{eq:Edef}
+  E := \begin{cases}
+    \dfrac{1}{2}\max\left\{0,\; b - M - \dfrac{1/c - M J}{c}\right\} & \text{(general, or claw-free with $\kappa$ set to $1$),}\\[2ex]
+    \dfrac{b - M}{2} & \text{(claw-free, arbitrary $\kappa \in [0, 1]$).}
+  \end{cases}
+\end{equation}
+Suppose that
+\begin{equation}\label{eq:maincert}
+  c \ge 1 + \frac{1}{M} + \begin{cases}
+    \dfrac{1}{2}\max\{0,\; E - 1/c + 2 H_3\} & \text{(general),}\\[1.5ex]
+    \dfrac{\kappa}{4}\max\{0,\; E - 1/c\} & \text{(claw-free).}
+  \end{cases}
+\end{equation}
+Fix $q \in \C \setminus \{0\}$ and put $N := |q|/c$.
+\begin{enumerate}
+  \item If $N \ge \Delta$, then $\chi_G(q) \neq 0$ for every graph $G$ in the corresponding class with $\Delta(G) \le \Delta$.
+  \item In the general case with $\Delta \ge 3$, if $N \ge \Delta - 1$ and in addition
+  \begin{equation}\label{eq:fulldeg}
+    \frac{e^{3b/2} - 1}{b} < c,
+  \end{equation}
+  then $\chi_G(q) \neq 0$ for every graph $G$ with $\Delta(G) \le \Delta$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+We proceed by induction on $|V(G)|$ over induced subgraphs of $G$, keeping $q$ and $N = |q|/c$ fixed throughout. We prove three assertions for every induced subgraph $G'$ of $G$:
+\begin{enumerate}
+  \item[(a)] $\chi_{G'}(q) \neq 0$;
+  \item[(b)] for every $v \in V(G')$ with $d = \deg_{G'}(v) \le N$ and $\alpha = d/N$, $|D_{G', v} - q + d|/N \le J \alpha^2$;
+  \item[(c)] for every $v \in V(G')$ with $\deg_{G'}(v) \le N$, $|R_{G', v}| \le M/N$.
+\end{enumerate}
+For $|V(G')| = 0$, $\chi_\varnothing(q) = 1 \neq 0$ and (b)--(c) are vacuous. For $|V(G')| = 1$, $d = 0$, $D_{G',v} = q$, $R_{G',v} = 1/q$, and $|R_{G',v}| = 1/(cN) \le M/N$ since $c > 1/M$ by~\eqref{eq:maincert}.
+
+Now let $|V(G')| \ge 2$ and fix $v \in V(G')$ with $d = \deg_{G'}(v)$ and $H = G' - v$. By induction, $\chi_H(q) \neq 0$ and every induced subgraph of $H$ satisfies (a)--(c). Every $u \in N_{G'}(v)$ has $\deg_H(u) = \deg_{G'}(u) - 1 \le \Delta - 1 \le N$, and every non-root vertex in a rooted tree in $H$ loses its parent and has remaining degree at most $\Delta - 1 \le N$. Thus Lemmas~\ref{lem:tree} and~\ref{lem:halfsum} apply to all independent sets $U \subseteq N_{G'}(v)$ inside $H$.
+
+First assume $d \le N$ and write $\alpha = d/N \in [0, 1]$ and $p = i_2/N^2 \le m\alpha^2$. By Proposition~\ref{prop:incexc} and Lemma~\ref{lem:halfsum}(1),
+\[
+  \frac{|D_{G', v} - q + d|}{N} \le \sum_{k \ge 2} \frac{i_k L_k}{N^k}.
+\]
+In the general case $i_k \le \binom{d}{k} \le d^k/k!$, so this sum is at most $\sum_{k \ge 2} \alpha^k L_k/k! \le \alpha^2(L_2/2 + H_3) = J\alpha^2$. In the claw-free case $i_k = 0$ for $k \ge 3$ and $i_2 \le d^2/4$, giving at most $(L_2/4)\alpha^2 = J\alpha^2$. This establishes (b) before using $\chi_{G'}(q) \neq 0$.
+
+For each nonadjacent pair $\pi_\ell = \{u_\ell, w_\ell\} \subseteq N_{G'}(v)$, set $x_\ell := \deg_H(u_\ell)/N \in [0, 1]$. By (b) and (c) on the smaller graph $H$,
+\[
+  \left|R_{H, u_\ell} - \frac{1}{q - x_\ell N}\right|
+  = \frac{|D_{H, u_\ell} - (q - x_\ell N)|}{|D_{H, u_\ell}|\,|q - x_\ell N|}
+  \le \frac{N J x_\ell^2}{(N/M) \cdot N(c - x_\ell)} = \frac{M J x_\ell^2}{N(c - x_\ell)}.
+\]
+Split each pair term in~\eqref{eq:incexc} as
+\[
+  P_H(\pi_\ell) = \frac{1}{2}\left(\frac{1}{q} + \frac{1}{q - x_\ell N}\right) + \frac{1}{2}\left(R_{H, u_\ell} - \frac{1}{q - x_\ell N}\right) + \frac{1}{2}\left(2 P_H(\pi_\ell) - \frac{1}{q} - R_{H, u_\ell}\right).
+\]
+Applying Lemma~\ref{lem:multicenter} to the center sum and subtracting the two error sums, the extra positive contribution $\tfrac{1}{2} x_\ell / (N^2 c(c - x_\ell))$ from Lemma~\ref{lem:multicenter} exceeds the first error $\tfrac{1}{2} M J x_\ell^2 / (N^2 (c - x_\ell))$ by
+\[
+  \frac{x_\ell(1/c - M J x_\ell)}{2 N^2 (c - x_\ell)} \ge \frac{x_\ell(1/c - M J)}{2 c N^2} \ge 0,
+\]
+since $0 \le x_\ell \le 1$, $c - x_\ell \le c$, and $c M J \le 1$. When the $x_\ell$-refined version of~\eqref{eq:paircenter} is available (general graphs, or claw-free graphs with $\kappa$ set to $1$), the net pair error from the second term minus this surplus is at most
+\[
+  \frac{x_\ell}{2 N^2}\max\left\{0,\; b - M - \frac{1/c - M J}{c}\right\} \le \frac{E}{N^2}.
+\]
+In the arbitrary-$\kappa$ claw-free case, we discard the nonnegative surplus and use the unrefined bound $(b - M)/(2 N^2) = E/N^2$. In all cases, Proposition~\ref{prop:incexc} and Lemma~\ref{lem:halfsum}(1) yield
+\[
+  \frac{|D_{G', v}|}{N} \ge c - \alpha - p\left(E - \frac{1}{c}\right) - \sum_{k \ge 3} \frac{i_k L_k}{N^k}.
+\]
+In the general case, double-counting pairs $(e, U)$ with $e \subseteq U \subseteq N_{G'}(v)$, $|e| = 2$, $|U| = k$, and $U$ independent gives $i_k \binom{k}{2} \le i_2 \binom{d - 2}{k - 2}$ for every $k \ge 3$ (vacuously $0 \le 0$ if $d < 2$). Hence $i_k / N^k \le 2 p / k!$, and the tail sum is at most $2 p H_3$. Using $\alpha \le 1$ and $p \le 1/2$ (general) or $p \le \kappa/4$ (claw-free, since $|I_v| \le \kappa\lfloor \Delta^2/4\rfloor \le \kappa N^2/4$), condition~\eqref{eq:maincert} gives
+\[
+  \frac{|D_{G', v}|}{N} \ge c - 1 - p\left(E - \frac{1}{c} + 2 H_3\right) \ge \frac{1}{M} > 0,
+\]
+proving (a) and (c) whenever $\deg_{G'}(v) \le N$.
+
+This completes part (1), where every vertex has degree at most $\Delta \le N$. For part (2) ($N \ge \Delta - 1$, $\Delta \ge 3$), if $G'$ contains a vertex $v$ of degree $d = \Delta > N$, we need only prove (a) ($\chi_{G'}(q) \neq 0$). Since every neighbor of $v$ has degree at most $\Delta - 1 \le N$ in $H = G' - v$, the crude bound $N^{k-1}|P_H(U)| \le b^{k-1}$ of Lemma~\ref{lem:halfsum}(1) holds for all nonempty independent $U \subseteq N_{G'}(v)$. Thus Proposition~\ref{prop:incexc} gives
+\[
+  \frac{|D_{G', v} - q|}{N} \le \sum_{k=1}^d \binom{d}{k}\frac{b^{k-1}}{N^k} = \frac{(1 + b/N)^d - 1}{b} \le \frac{e^{bd/N} - 1}{b} \le \frac{e^{3b/2} - 1}{b} < c,
+\]
+because $d/N \le \Delta/(\Delta - 1) \le 3/2$ for $\Delta \ge 3$ and~\eqref{eq:fulldeg} holds. Therefore $|D_{G', v}| \ge |q| - |D_{G', v} - q| > cN - cN = 0$, so $\chi_{G'}(q) = D_{G', v}\chi_H(q) \neq 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+For $\Delta = 1$, all roots satisfy $|q| \le 1 < 3.827$. For $\Delta \ge 2$, choose exact rational parameters
+\[
+  b = 0.86, \qquad h = 2.3633, \qquad c = 3.827, \qquad H_3 = 0.093.
+\]
+Using the rational degree-40 Taylor upper bound $\sum_{j=0}^{40} z^j/j! + z^{41}/(41!(1 - z/42))$ for $e^z$ ($0 \le z < 42$), exact rational arithmetic (certified in \texttt{verify.py}) confirms:
+\begin{itemize}
+  \item $e^{0.86} < 2.3633 = h$;
+  \item the angular inequality~\eqref{eq:angular} holds with $m = 1/2$ (left side $< 0.80$);
+  \item $c b > 1$, so by induction on~\eqref{eq:Lk} we have $L_k \le b^{k-1}$ for all $k \ge 1$; summing $L_k/k!$ explicitly for $3 \le k \le 12$ and bounding the tail by $b^{12}/(13!(1 - b/14))$ yields $\sum_{k \ge 3} L_k/k! < 0.0927 < 0.093 = H_3$;
+  \item $c M J < 0.521 < 1$, where $M = b/h$ and $J = L_2/2 + H_3$;
+  \item with $E$ from~\eqref{eq:Edef}, the right-hand side of~\eqref{eq:maincert} is $< 3.8263 < 3.827 = c$;
+  \item the full-degree check~\eqref{eq:fulldeg} satisfies $(e^{1.29} - 1)/0.86 < 3.062 < 3.827 = c$.
+\end{itemize}
+Applying Proposition~\ref{prop:unified}(2) gives $|q| \ge 3.827(\Delta - 1)$ for all $\Delta \ge 3$, and Proposition~\ref{prop:unified}(1) gives $|q| \ge 3.827\Delta$ for all $\Delta \ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:clawfree}]
+If $\kappa = 0$, every neighborhood $N_G(v)$ is a clique; hence every connected component of $G$ is a complete graph (a shortest path of length $2$ would yield a nonadjacent pair in the middle vertex's neighborhood), whose chromatic roots lie in $\{0, 1, \dots, \Delta\}$, so $|q| \le \Delta$.
+
+For arbitrary $\kappa \in [0, 1]$, take $b = 1.6$, $h(\kappa) = 1 + b + \kappa b^2/4 = 2.6 + 0.64\kappa$, and $c(\kappa) = 2.625 + 0.458\kappa \in [2.625, 3.083]$. Then $M(\kappa) = 1.6/h(\kappa) \in [1.6/3.24,\, 1.6/2.6]$ and $1 + 1/M(\kappa) = 2.625 + 0.4\kappa$.
+\begin{itemize}
+  \item The angular expression in~\eqref{eq:angular} (with $m = 1/4$) is decreasing in $c > 1$, so it suffices to check it at $c = 2.625$, where the left-hand side is $< 0.80 < 1$.
+  \item For every $\kappa \in [0, 1]$, $c(\kappa) M(\kappa) J(\kappa) \le 3.083 \cdot (1.6/2.6) \cdot (1.6 + 1/2.625)/8 < 0.471 < 1$.
+  \item With $E(\kappa) = (b - M(\kappa))/2$, we have uniformly for all $\kappa \in [0, 1]$:
+  \[
+    \frac{1}{4}\left(E(\kappa) - \frac{1}{c(\kappa)}\right) \le \frac{1}{4}\left(\frac{1.6 - 1.6/3.24}{2} - \frac{1}{3.083}\right) < 0.058.
+  \]
+\end{itemize}
+Hence the right-hand side of~\eqref{eq:maincert} is at most $2.625 + 0.4\kappa + 0.058\kappa = c(\kappa)$ for \emph{every real} $\kappa \in [0, 1]$, so Proposition~\ref{prop:unified}(1) proves $\chi_G(q) \neq 0$ whenever $|q| \ge (2.625 + 0.458\kappa)\Delta$.
+
+Separately, setting the class parameter to $1$ for all claw-free graphs ($b = 1.6$, $h = 3.24$, $M = 1.6/3.24$, $c = 3.074$), we verify~\eqref{eq:angular} at $c = 3.074$, $c M J < 1$, and~\eqref{eq:maincert} using the $x$-refined $E$ from~\eqref{eq:Edef} (right-hand side $< 3.0736 < 3.074$). Proposition~\ref{prop:unified}(1) then proves $\chi_G(q) \neq 0$ whenever $|q| \ge 3.074\Delta$. Combining the two separately certified radii proves Theorem~\ref{thm:clawfree}.
+\end{proof}
+
+\section{Finite-degree bounds and Proof of Theorem~\ref{thm:smalldelta}}\label{sec:smalldelta}
+
+For small fixed $\Delta \ge 3$, avoiding the exponential approximation $(1 + b/D)^D \le e^b$ yields substantially sharper radii.
+
+\begin{proposition}[Unscaled finite-degree certificate]\label{prop:finitedeg}
+Fix an integer $\Delta \ge 3$, set $D := \Delta - 1$, and let $Q_0 \ge 2\Delta$ and $B > 0$. Define
+\[
+  t := \frac{B}{(1 + B)^D}, \qquad A := \frac{(1 + B)^D - 1}{B}, \qquad C := 1 - \frac{t A}{2},
+\]
+and recursively $l_1 := 1$ and $l_k := \tfrac{1}{2}(B^{k-1} + l_{k-1}/Q_0)$ for $2 \le k \le \Delta$. For $0 \le d \le \Delta$, set
+\begin{equation}\label{eq:Fd}
+  F_d := Q_0 - d - \max\!\left\{0,\; \binom{d}{2}\left(\frac{B - t}{2} - \frac{C}{Q_0}\right) + \sum_{k=3}^d \binom{d}{k} l_k\right\}.
+\end{equation}
+Suppose that:
+\begin{enumerate}
+  \item $F_d \ge 1/t$ for every $0 \le d \le D$, and
+  \item either $Q_0 > ((1 + B)^\Delta - 1)/B$ or $F_\Delta > 0$.
+\end{enumerate}
+Then $\chi_G(q) \neq 0$ for every graph $G$ with $\Delta(G) \le \Delta$ and every $q \in \C$ with $|q| \ge Q_0$.
+\end{proposition}
+\begin{proof}
+Fix $q \in \C$ with $Q := |q| \ge Q_0$. We induct on $|V(G')|$ over induced subgraphs $G' \subseteq G$ to prove: (a) $\chi_{G'}(q) \neq 0$; (b) for every $v \in V(G')$ with $\deg_{G'}(v) \le D$, $|R_{G', v}| \le t$ and $|D_{G', v} - q| \le A$. The base cases $|V(G')| \le 1$ hold since $F_0 = Q_0 \ge 1/t$ and $|D_{G', v} - q| = 0 \le A$.
+
+For $|V(G')| \ge 2$, fix $v \in V(G')$ of degree $d \le \Delta$ and let $H = G' - v$. Every $u \in N_{G'}(v)$ has $\deg_H(u) \le D$, and every non-root vertex in a tree in $H$ has remaining degree at most $D$. Replacing the scaled child weight $b/N$ by the unscaled weight $B$ in Lemma~\ref{lem:tree} gives the tree-sum bound $(1 + B)^D$ and total single-root expansion weight at most $t(1 + B)^D = B$, with nontrivial single-root weight at most $t((1+B)^D - 1) = B - t$. Repeating Lemma~\ref{lem:halfsum}(1) in unscaled variables gives $|P_H(U)| \le \min\{B^{k-1}, l_k\}$ for every independent $U \subseteq N_{G'}(v)$ of size $k \ge 1$ (since $Q \ge Q_0$).
+
+If $d \le D$, Proposition~\ref{prop:incexc} and the crude bound $|P_H(U)| \le B^{k-1}$ immediately yield
+\[
+  |D_{G', v} - q| \le \sum_{k=1}^d \binom{d}{k} B^{k-1} = \frac{(1 + B)^d - 1}{B} \le A.
+\]
+For any $0 \le d \le \Delta$ and any nonadjacent pair $\{u, w\} \subseteq N_{G'}(v)$, induction on $H$ gives $|R_{H, u} - 1/q| = |R_{H, u}|\,|q - D_{H, u}|/Q \le tA/Q$, so the unscaled pair half-sum identity~\eqref{eq:paircenter} yields
+\[
+  \left|P_H(\{u, w\}) - \frac{1}{q}\right| \le \frac{B - t}{2} + \frac{t A}{2 Q}.
+\]
+Applying Lemma~\ref{lem:singlecenter} to $q - d + i_2/q$ (valid since $Q \ge Q_0 \ge 2\Delta \ge 2d$) and subtracting the pair and higher-$k$ errors gives
+\[
+  |D_{G', v}| \ge Q - d + \frac{i_2 C}{Q} - i_2 \frac{B - t}{2} - \sum_{k=3}^d i_k l_k.
+\]
+Note that $t A = 1 - (1 + B)^{-D}$, so $C = \tfrac{1}{2}(1 + (1 + B)^{-D}) \in (1/2, 1]$. Since $Q \ge Q_0 \ge 2\Delta$ and $i_2 \le \binom{d}{2} < \Delta^2/2$, we have $Q^2 \ge 4\Delta^2 > i_2 C$, so $Q + i_2 C/Q$ is strictly increasing in $Q$ on $[Q_0, \infty)$ and may be bounded below at $Q = Q_0$. For $d \ge 2$, the marked-pair bound $i_k \binom{k}{2} \le i_2 \binom{d - 2}{k - 2}$ rewrites as $i_k \le i_2 \binom{d}{k}/\binom{d}{2}$, whence
+\[
+  |D_{G', v}| \ge Q_0 - d - \frac{i_2}{\binom{d}{2}}\left[\binom{d}{2}\left(\frac{B - t}{2} - \frac{C}{Q_0}\right) + \sum_{k=3}^d \binom{d}{k} l_k\right] \ge F_d
+\]
+by maximizing the linear function of $i_2 \in [0, \binom{d}{2}]$ at its endpoints (for $d \le 1$, both sums vanish and $|D_{G', v}| \ge Q_0 - d = F_d$).
+
+When $d \le D$, condition (1) gives $|D_{G', v}| \ge F_d \ge 1/t > 0$, closing (a) and (b). When $d = \Delta$, we need only $\chi_{G'}(q) \neq 0$, which follows from $|D_{G', v}| \ge F_\Delta > 0$ or directly from the crude bound $|D_{G', v} - q| \le ((1 + B)^\Delta - 1)/B < Q_0 \le |q|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:smalldelta}]
+For $\Delta \in \{3, 4, 5, 6, 20\}$, exact rational verification in \texttt{verify.py} confirms all hypotheses of Proposition~\ref{prop:finitedeg} for the parameters in Table~\ref{tab:smalldelta} (in fact, each of these five entries satisfies \emph{both} $Q_0 > ((1 + B)^\Delta - 1)/B$ and $F_\Delta > 0$, in addition to $F_d \ge 1/t$ for all $0 \le d \le \Delta - 1$). For $\Delta = 100$, Theorem~\ref{thm:general}(1) gives $|q| \ge 3.827 \cdot 99 = 3.78873 \cdot 100$.
+\end{proof}
+
+\section{Negative private-color weights and Proof of Theorem~\ref{thm:largegirth}}\label{sec:largegirth}
+
+To break the large-girth barrier $1/W(e^{-1})$, we pair a phase-dependent edge-hitting tree bound with a separate zero-free lemma covering a narrow box around the positive real ray near $3.59\Delta$ (Figure~\ref{fig:phasesplit}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  % Axes
+  \draw[->, gray!70] (-4.4, 0) -- (4.8, 0) node[right, black] {$\Re(q)/\Delta$};
+  \draw[->, gray!70] (0, -4.15) -- (0, 4.15) node[above, black] {$\Im(q)/\Delta$};
+
+  % Outer circle |q|/Delta = 3.60 (dashed)
+  \draw[dashed, gray!75] (0,0) circle (3.60);
+  % Main circle |q|/Delta = 3.590 (solid blue)
+  \draw[thick, blue!70!black] (0,0) circle (3.590);
+
+  % Tree-bound polar curve r(theta) solving r = exp(1 + max(0, cos(theta))/r)
+  \draw[thick, red!70!black, domain=-180:180, samples=180, smooth]
+    plot ({(2.7183*exp(max(0,cos(\x))/3.5911) + (3.5911 - 2.7183*exp(1/3.5911))*max(0,cos(\x))^2)*cos(\x)},
+          {(2.7183*exp(max(0,cos(\x))/3.5911) + (3.5911 - 2.7183*exp(1/3.5911))*max(0,cos(\x))^2)*sin(\x)});
+
+  % Near-positive-axis box from Lemma 14: Re >= 3.58, |q| <= 3.60, |Im| <= 0.20 (exaggerated vertically for legibility)
+  \fill[teal!25, opacity=0.88] (3.44, -0.32) rectangle (3.70, 0.32);
+  \draw[thick, teal!60!black] (3.44, -0.32) rectangle (3.70, 0.32);
+
+  % Clean non-overlapping annotations with callout arrows
+  \node[blue!70!black, font=\small, anchor=east] at (-3.15, 3.30) {$|q| = 3.590\Delta$};
+  \draw[->, blue!70!black, thin] (-3.10, 3.22) -- (-2.58, 2.52);
+
+  \node[red!70!black, font=\small, align=center] at (-0.15, -1.35) {Tree-test curve\\(reaches $1/W(e^{-1})\Delta$\\at $\theta = 0$)};
+
+  \node[teal!50!black, font=\small, align=left, anchor=west] at (3.95, 2.25) {Private-weight box\\(Lemma~\ref{lem:nearaxis}, $\Delta \ge 100$):\\$\Re q \ge 3.58\Delta$, $|q| \le 3.6\Delta$,\\$|\Im q| \le 0.20\Delta$};
+  \draw[->, teal!60!black, thick] (4.30, 1.40) -- (3.70, 0.34);
+
+  \node[font=\footnotesize, gray!75!black, anchor=west] at (2.85, -3.65) {Outer circle $|q| = 3.60\Delta$ (dashed)};
+  \draw[->, gray!75!black, thin] (2.80, -3.58) -- (2.22, -2.86);
+\end{tikzpicture}
+\caption{Schematic of the phase split in the scaled $q/\Delta$-plane for Theorem~\ref{thm:largegirth} (near-axis box exaggerated vertically for legibility). For $|q| \ge 3.590\Delta$, the edge-hitting tree test of Lemma~\ref{lem:girth} covers all phases outside the narrow strip $|\Im q| \le 0.20\Delta$, $\Re q > 0$, $|q| \le 3.60\Delta$; Lemma~\ref{lem:nearaxis} seals that strip without using girth.}
+\label{fig:phasesplit}
+\end{figure}
+
+\subsection{A near-positive-axis zero-free lemma via negative private-color weights}
+
+For a graph $J$, a subset $B \subseteq V(J)$, and a vector $s = (s_u)_{u \in V(J)} \in \Z_{\ge 0}^{V(J)}$, define the \emph{private-weight partition polynomial} $Z_J(B; s)$ as follows: for each integer $q \ge 1$, every vertex $u \in V(J)$ chooses either a \emph{private state} (compatible with all neighbors, weighted by $-s_u$) or a common color in $\{1, \dots, q\}$ such that adjacent vertices receive distinct common colors and no vertex in $B$ receives common color $1$. Explicitly,
+\[
+  Z_J(B; s) := \sum_{P \subseteq V(J)} \left(\prod_{u \in P} (-s_u)\right)
+  \sum_{\substack{I \subseteq V(J) \setminus (P \cup B) \\ I\text{ independent}}} \chi_{J - P - I}(q - 1),
+\]
+which is manifestly a polynomial in $q$. When $B = \varnothing$, we call the state \emph{plain} and write $Z_J(s) := Z_J(\varnothing; s)$ (suppressing $s$ when clear). For fixed $\Delta$, we call $(J, B, s)$ \emph{feasible} if every vertex $u \in V(J)$ satisfies the slot budget
+\begin{equation}\label{eq:slot}
+  s_u + \deg_J(u) + \ind_{u \in B} \le \Delta.
+\end{equation}
+Whenever $Z_J(s) \neq 0$, set $R_{J, u} := Z_{J - u}(s)/Z_J(s)$ and $A_J(B) := Z_J(B; s)/Z_J(s)$.
+
+\begin{lemma}[Near-positive-axis zero-freeness]\label{lem:nearaxis}
+Let $\Delta \ge 100$ and let $q \in \C$ satisfy
+\begin{equation}\label{eq:box}
+  3.58\Delta \le \Re q, \qquad |q| \le 3.6\Delta, \qquad |\Im q| \le 0.20\Delta.
+\end{equation}
+Then for every graph $G$ with $\Delta(G) \le \Delta$, we have $\chi_G(q) \neq 0$.
+\end{lemma}
+\begin{proof}
+Fix $\Delta \ge 100$ and $q$ satisfying~\eqref{eq:box}, and let $\phi \in (0, \pi/2)$ be defined by $\sin\phi = 0.36$. We prove for all feasible states $(J, B, s)$ that
+\begin{equation}\label{eq:sec5inv}
+\begin{aligned}
+  &Z_J(s) \neq 0, \qquad |R_{J, u}| \le \frac{0.5}{\Delta}, \qquad |\arg R_{J, u}| \le \phi,\\
+  &s_u |R_{J, u}| \le 0.39, \qquad s_u |\Im R_{J, u}| \le 0.09,\\
+  &|A_J(B)| \le 1, \qquad \left|A_J(B) - \frac{1}{2}\right| \le 0.675.
+\end{aligned}
+\end{equation}
+We induct on $n = |V(J)|$: at size $n$, we first prove the plain assertions (the first two lines of~\eqref{eq:sec5inv}) simultaneously for all feasible $s$ from all assertions at sizes $< n$, and then prove the $A_J(B)$ disk bounds at size $n$ in order of increasing $|B|$ simultaneously for all feasible $s$. For $n = 0$, $Z_\varnothing = 1$ and $A_\varnothing(\varnothing) = 1$, satisfying~\eqref{eq:sec5inv}.
+
+\emph{Step 1: Plain assertions at size $n$.} Fix a feasible plain state $(J, \varnothing, s)$ with $|V(J)| = n \ge 1$, pick $v \in V(J)$, and put $H = J - v$ and $d = \deg_J(v)$. Enumerate $N_J(v) = \{u_1, \dots, u_d\}$, write $B_i := \{u_j : 1 \le j < i\}$ and $N_i := N_H(u_i)$. By color symmetry in the plain state $H$, choosing $v$ private or assigning $v$ one of the $q$ common colors gives
+\[
+  D_v := \frac{Z_J(s)}{Z_H(s)} = -s_v + q A_H(N_J(v)).
+\]
+Partitioning configurations counted by $Z_H - Z_H(N_J(v))$ according to the least index $i$ with $u_i$ colored $1$ gives
+\[
+  1 - A_H(N_J(v)) = \sum_{i=1}^d R_{H, u_i} A_{H - u_i}(N_i \cup B_i).
+\]
+By the same plain vertex identity applied to $u_i$ in $H$, we have $q R_{H, u_i} A_{H - u_i}(N_i) = 1 + s_{u_i} R_{H, u_i}$. Next, the difference $A_{H - u_i}(N_i) - A_{H - u_i}(N_i \cup B_i)$ is a first-hit sum over $u_j \in B_i \setminus N_i$ (enumerated in increasing order of $j$): if $u_j$ is the first vertex in $B_i \setminus N_i$ receiving color $1$, then $N_i$, all earlier tested vertices of $B_i \setminus N_i$, and $N_{H - u_i}(u_j)$ are forbidden color $1$ in $H - u_i - u_j$. Every forbidden vertex in this $(n - 2)$-vertex state lost at least one neighbor among $\{v, u_i, u_j\}$, so the slot budget~\eqref{eq:slot} is preserved. Substituting these identities yields
+\begin{equation}\label{eq:Dvexp}
+  D_v = q - s_v - d - \sum_{i=1}^d s_{u_i} R_{H, u_i} + \sum_{i=1}^d \sum_{u_j \in B_i \setminus N_i} q R_{H, u_i} R_{H - u_i, u_j} A_{ij},
+\end{equation}
+where each $A_{ij}$ is a feasible $A$-ratio on $H - u_i - u_j$, and the double sum has at most $d(d - 1)/2$ terms.
+
+Set $\alpha := d/\Delta \in [0, 1]$. From~\eqref{eq:box} we obtain $|\sin(\arg q)| \le 0.20/3.58 < 0.056$, hence $\cos(\arg q) \ge \sqrt{1 - 0.056^2} > 0.998$. Since $\sin\phi = 0.36$, we also have $\cos\phi = \sqrt{0.8704} > 0.932$, $\cos(2\phi) = 0.7408$, and $\sin(2\phi) < 0.72$. For every pair term $c_{ij} := q R_{H, u_i} R_{H - u_i, u_j}$, the total phase obeys $|\arg c_{ij}| \le |\arg q| + 2\phi < \pi/2$, with
+\[
+  \cos(\arg c_{ij}) \ge 0.998 \cdot 0.7408 - 0.056 \cdot 0.72 > 0.697, \qquad
+  |\sin(\arg c_{ij})| \le 0.056 \cdot 0.7408 + 0.72 < 0.776.
+\]
+The sum of moduli $\sum |c_{ij}|$ is at most $\tfrac{1}{2} d^2 \cdot (3.6\Delta)(0.5/\Delta)^2 = 0.45\alpha^2 \Delta$. Writing $A_{ij} = \tfrac{1}{2} + w_{ij}$ with $|w_{ij}| \le 0.675$, we have $\Re(c_{ij} A_{ij}) \ge -|c_{ij}|(0.675 - 0.697/2)$ and $|\Im(c_{ij} A_{ij})| \le |c_{ij}|(0.675 + 0.776/2)$. Since $0.45(0.675 - 0.697/2) < 0.148$, $0.45(0.675 + 0.776/2) < 0.480$, $s_v + d \le \Delta$, and $\alpha^2 \le \alpha$, equation~\eqref{eq:Dvexp} and the induction bounds $s_{u_i}|R_{H, u_i}| \le 0.39$, $s_{u_i}|\Im R_{H, u_i}| \le 0.09$ yield
+\begin{equation}\label{eq:Dvbounds}
+  \frac{\Re D_v}{\Delta} \ge 2.58 - 0.538\alpha \ge 2.042, \qquad
+  \frac{|\Im D_v|}{\Delta} \le 0.20 + 0.570\alpha \le 0.77.
+\end{equation}
+Thus $Z_J(s) = D_v Z_H(s) \neq 0$, $|R_{J, v}| \le 1/\Re D_v \le 1/(2.042\Delta) < 0.5/\Delta$, and $|\tan(\arg R_{J, v})| = |\Im D_v|/\Re D_v \le 0.77/2.042 < 0.36/\sqrt{0.8704} = \tan\phi$, giving $|\arg R_{J, v}| \le \phi$. Moreover, $s_v \le (1 - \alpha)\Delta$, so
+\[
+  s_v |R_{J, v}| \le \frac{1 - \alpha}{2.58 - 0.538\alpha} \le \frac{1}{2.58} < 0.39,
+\]
+and
+\[
+  s_v |\Im R_{J, v}| = s_v \frac{|\Im D_v|}{|D_v|^2} \le \frac{(1 - \alpha)(0.20 + 0.570\alpha)}{(2.58 - 0.538\alpha)^2} < \frac{0.261}{2.042^2} < 0.09,
+\]
+where the quadratic numerator $0.20 + 0.37\alpha - 0.57\alpha^2$ attains its maximum $< 0.261$ at $\alpha = 37/114$. This completes Step~1.
+
+\emph{Step 2: Disk bounds for $A_J(B)$ at size $n$.} For $B = \varnothing$, $A_J(\varnothing) = 1$ satisfies both bounds in~\eqref{eq:sec5inv}. For $|B| \ge 1$, fix $u \in B$ and put $B' := B \setminus \{u\}$. Comparing configurations at $u$ (private weight $-s_u$, common colors $\ge 2$, and common color $1$) yields the exact polynomial identity
+\begin{equation}\label{eq:shift}
+  Z_J(B; s) = Z_J(B'; s + \ind_u) + Z_{J - u}(B'; s) - Z_{J - u}(B' \cup N_J(u); s).
+\end{equation}
+Indeed, increasing $s_u$ by $1$ subtracts $Z_{J - u}(B'; s)$ from the private contribution while allowing color $1$ at $u$ adds $Z_{J - u}(B' \cup N_J(u); s)$. Because $u \in B$, the shifted state $(J, B', s + \ind_u)$ satisfies~\eqref{eq:slot} (the released forbiddance slot pays for $+1$ in $s_u$), and Step~1 already guarantees $Z_J(s + \ind_u) = Z_J(s) - Z_{J - u}(s) = Z_J(s)(1 - R_{J, u}) \neq 0$. Expanding $Z_{J - u}(B'; s) - Z_{J - u}(B' \cup N_J(u); s)$ as a first-hit sum over neighbors $j \in N_J(u) \setminus B'$ and dividing~\eqref{eq:shift} by $Z_J(s)$ expresses $A_J(B)$ as a linear combination of strictly smaller-$|B|$ (same $n$) and strictly smaller-$n$ feasible $A$-ratios:
+\[
+  A_J(B) = (1 - R_{J, u}) A_J(B'; s + \ind_u) + R_{J, u} \sum_{j \in N_J(u) \setminus B'} R_{J - u, j} A^{(j)},
+\]
+where every $A^{(j)}$ is a feasible $A$-ratio on $J - u - j$ (old forbiddances persist on remaining vertices and new ones lie on neighbors of the deleted vertices $u$ or $j$).
+
+Write $a := |R_{J, u}| \le 0.5/\Delta \le 0.005$ (using $\Delta \ge 100$) and $y := \sum_j |R_{J - u, j}| \le (\Delta - 1)(0.5/\Delta) < 0.5$ (since $\deg_J(u) \le \Delta - 1$ by~\eqref{eq:slot}). Since $\cos(\arg R) \ge \cos\phi > 0.932$, we have
+\[
+  |1 - R_{J, u}| = \sqrt{1 - 2\Re R_{J, u} + a^2} \le 1 - a\left(0.932 - \frac{a}{2}\right) \le 1 - a(0.932 - 0.0025),
+\]
+using $\sqrt{1 + \xi} \le 1 + \xi/2$ for $\xi \ge -1$, and
+\[
+  \left|1 - \sum_j R_{J - u, j}\right| = \sqrt{1 - 2\Re\!\left(\sum_j R_{J - u, j}\right) + \left|\sum_j R_{J - u, j}\right|^2} \le \sqrt{1 - 2(0.932)y + y^2}.
+\]
+Therefore the sum of coefficient moduli is at most
+\[
+  |1 - R_{J, u}| + a y \le 1 - a(0.932 - 0.0025 - y) \le 1,
+\]
+since $0.932 - 0.0025 - 0.5 > 0$; this immediately preserves $|A_J(B)| \le 1$. For the centered disk, writing $A_J(B) - \tfrac{1}{2}$ in terms of $(A - \tfrac{1}{2})$ leaves the coefficient defect $\tfrac{1}{2}\big((1 - R_{J, u}) + R_{J, u}\sum_j R_{J - u, j} - 1\big) = -\tfrac{1}{2} R_{J, u}(1 - \sum_j R_{J - u, j})$. Hence
+\[
+  \left|A_J(B) - \frac{1}{2}\right| \le 0.675 - a\left[0.675(0.932 - 0.0025 - y) - \frac{1}{2}\sqrt{1 - 2(0.932)y + y^2}\right].
+\]
+The bracket is nonnegative on $[0, 1/2]$ because $\sqrt{1 - 2(0.932)y + y^2}$ equals the Euclidean norm $\|(y - 0.932,\, \sqrt{1 - 0.932^2})\|_2$ and is therefore convex in $y$, while the affine bound $1.35(0.932 - 0.0025 - y)$ dominates it at both endpoints $y = 0$ ($1 < 1.35 \cdot 0.9295$) and $y = 1/2$ ($0.318 < (1.35 \cdot 0.4295)^2$). This closes~\eqref{eq:sec5inv}. Setting $s \equiv 0$ and $B = \varnothing$ gives $\chi_G(q) = Z_G(\varnothing; 0) \neq 0$.
+\end{proof}
+
+\subsection{Phase-dependent edge-hitting test and Proofs of Theorem~\ref{thm:largegirth} and Proposition~\ref{prop:finitegirth}}
+
+\begin{lemma}[Phase-dependent girth criterion]\label{lem:girth}
+Let $\Delta \ge 2$, $D := \Delta - 1$, $g \ge 3$, $q \in \C \setminus \{0\}$ with $Q := |q|$, and let $\delta > 0$, $L > 1$, $h \ge 1$. Define
+\[
+  s_0 := \min\!\left\{1,\; \left|1 - \frac{1}{q}\right| - \frac{\delta}{\Delta}\right\}, \qquad t := \frac{1}{Q s_0^D}.
+\]
+Suppose $s_0 > 0$ and
+\begin{equation}\label{eq:girthcond}
+  (1 + L t h)^D \le h, \qquad \Delta t h L^{-(g - 2)} \le \delta.
+\end{equation}
+Then $\chi_G(q) \neq 0$ for every graph $G$ of maximum degree at most $\Delta$ and girth at least $g$.
+\end{lemma}
+\begin{proof}
+We induct on $|E(G')|$ over subgraphs $G' \subseteq G$ (which preserve maximum degree $\le \Delta$ and girth $\ge g$) to prove: (i) $\chi_{G'}(q) \neq 0$, and (ii) for every edge $e \in E(G')$, $|\chi_{G'}(q)/\chi_{G' - e}(q) - (1 - 1/q)| \le \delta/\Delta$. When $|E(G')| = 0$, $\chi_{G'}(q) = q^{|V(G')|} \neq 0$ and (ii) is vacuous.
+
+For $|E(G')| \ge 1$, fix an edge $e = \{u, v\} \in E(G')$ and set $H = G' - e$. By induction, $\chi_H(q) \neq 0$, and in any subgraph $J \subseteq H$ every vertex $w$ of degree $d_w \le D$ satisfies $|R_{J, w}| \le Q^{-1} s_0^{-d_w} \le t$: delete its $d_w$ incident edges one by one (each step contributing at most $s_0^{-1}$ since $|\chi_{J'}/\chi_{J'-e'}| \ge |1 - 1/q| - \delta/\Delta \ge s_0$) and then delete the resulting isolated vertex (contributing $1/Q$). By deletion--contraction, $\chi_{G'}/\chi_H = 1 - P_H(\{u, v\})$, so~\eqref{eq:pairhit} gives
+\[
+  \frac{\chi_{G'}(q)}{\chi_H(q)} - \left(1 - \frac{1}{q}\right)
+  = \frac{1}{q} - P_H(\{u, v\})
+  = \sum_{\substack{S \ni u \\ S \cap N_H(v) \neq \varnothing}} (-1)^{|S|-1} \ao(H[S], u)\,\frac{\chi_{H - S}(q)}{\chi_H(q)}.
+\]
+By the injective rooted-tree map $\phi$ of Section~\ref{sec:identities}, each contributing $(S, \omega)$ yields a tree $T$ rooted at $u$ containing some vertex $x \in N_H(v)$. Taking the first vertex on the tree path from $u$ to $x$ lying in $N_H(v)$ and closing via $v$ and $e$ forms a simple cycle of length at most $|E(T)| + 2$, so every contributing tree has $k = |E(T)| \ge g - 2$ edges. Parent-first deletion bounds $|\chi_{H-S}/\chi_H| \le t^{k+1}$ (since $\deg_H(u) \le D$ and every non-root loses its parent). Weighting each tree edge by $L t$, the height induction of Lemma~\ref{lem:tree} with the first inequality of~\eqref{eq:girthcond} bounds $\sum_{T \in \mathcal{T}_{H, u}} (Lt)^{|E(T)|} \le h$. Stripping $L^k \ge L^{g-2}$ from every tree with $k \ge g - 2$ yields
+\[
+  \left|\frac{\chi_{G'}(q)}{\chi_H(q)} - \left(1 - \frac{1}{q}\right)\right| \le t h L^{-(g - 2)} \le \frac{\delta}{\Delta},
+\]
+by the second inequality of~\eqref{eq:girthcond}. Since $|1 - 1/q| - \delta/\Delta \ge s_0 > 0$, this implies $\chi_{G'}(q) \neq 0$ and closes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:largegirth}]
+For $\Delta = 1$, all roots lie in $\{0, 1\}$, so $|q| \ge 3.590$ is zero-free. Fix $\Delta \ge 2$, $D = \Delta - 1$, $g \ge 21{,}000{,}002$, and $q \in \C$ with $Q = |q| = c'\Delta \ge c_* \Delta$, where $c_* := 3.590$. Set $L := 1 + 10^{-6}$, $\delta := 10^{-6}$, and $h := e$.
+
+Whenever $q$ lies outside the box~\eqref{eq:box} (or whenever $\Delta < 100$), we apply Lemma~\ref{lem:girth}. Set $a := \max\{0,\; \cos(\arg q)/c' + \delta\} \in [0, 1)$. By real projection, $|1 - 1/q| \ge \Re(1 - e^{-i\arg q}/Q) = 1 - \cos(\arg q)/(c'\Delta)$, so $s_0 \ge 1 - a/\Delta > 0$. Since $\log(1 - x) \ge -x/(1 - x)$ for $0 \le x < 1$ and $D = \Delta - 1 < \Delta - a$, we have $(1 - a/\Delta)^D > e^{-a}$, whence $t = 1/(c'\Delta s_0^D) < e^a/(c'\Delta)$. Therefore $L t D e \le 1$ (which implies $(1 + L t e)^D \le e^{L t D e} \le e$) follows from
+\[
+  L\,\frac{D}{\Delta}\,e^{1 + a} \le c'.
+\]
+We verify this across all complementary cases in exact rational arithmetic (\texttt{verify.py}):
+\begin{enumerate}
+  \item $c' \ge 3.6$: $a \le 1/3.6 + \delta$ and $L e^{1 + 1/3.6 + \delta} < 3.6 \le c'$ (since $e^{1 + 1/c' + \delta}/c'$ decreases for $c' \ge 3.6$).
+  \item $2 \le \Delta < 100$ and $c' \in [c_*, 3.6]$: $D/\Delta \le 98/99$, $a \le 1/c_* + \delta$, and $L(98/99)e^{1 + 1/c_* + \delta} < c_*$.
+  \item $\Delta \ge 100$ and $c' \in [c_*, 3.6]$: if $\Re q > 0$ and $|\Im q| \le 0.20\Delta$, then $(\Re q)^2 \ge (3.590^2 - 0.20^2)\Delta^2 > 3.58^2\Delta^2$, so Lemma~\ref{lem:nearaxis} directly gives $\chi_G(q) \neq 0$. Otherwise either $\Re q \le 0$ (so $\cos(\arg q) \le 0$), or $\Re q > 0$ and $|\sin(\arg q)| = |\Im q|/Q > 0.20/3.6 = 1/18$, whence $\cos(\arg q) < \sqrt{1 - 1/324} \le 1 - 1/648$. In both cases $a \le (1 - 1/648)/c_* + \delta$ and $L e^{1 + (1 - 1/648)/c_* + \delta} < c_*$.
+\end{enumerate}
+In every tree-test case, $L t D e \le 1$ gives $\Delta t e \le \Delta / D \le 2$ (for all $\Delta \ge 2$). By Bernoulli's inequality, $L^{10^6} = (1 + 10^{-6})^{10^6} \ge 2$, so for $g \ge 21{,}000{,}002$ we have $2 L^{-(g - 2)} \le 2 / 2^{21} < 10^{-6} = \delta$, verifying the second inequality of~\eqref{eq:girthcond}. Finally, exact degree-40 rational lower bounds confirm $3.590 < e^{1 + 1/3.590}$, proving $3.590 < 1/W(e^{-1})$.
+\end{proof}
+
+Applying Lemma~\ref{lem:girth} directly with $h = (D/(D - 1))^D$ and small rational perturbations $L \downarrow 1$, $\delta \downarrow 0$ also refines the finite-$\Delta$ limiting table of~\cite{br26} (via the standard tree criterion rather than the near-axis mechanism of Lemma~\ref{lem:nearaxis}):
+
+\begin{proposition}[Finite-degree large-girth bounds]\label{prop:finitegirth}
+For any integer $\Delta \ge 3$, $D = \Delta - 1$, and $Q_0 > 1$ satisfying
+\begin{equation}\label{eq:finitegirth}
+  Q_0\left(1 - \frac{1}{Q_0}\right)^D > \frac{D^D}{(D - 1)^{D - 1}},
+\end{equation}
+we have $K_{\Delta, \infty} \le Q_0/\Delta$. In particular, for $\Delta \in \{3, 4, 5, 6, 20, 100\}$,
+\begin{align*}
+  K_{3,\infty} &\le 1.943, & K_{4,\infty} &\le 2.363, & K_{5,\infty} &\le 2.611,\\
+  K_{6,\infty} &\le 2.775, & K_{20,\infty} &\le 3.347, & K_{100,\infty} &\le 3.546.
+\end{align*}
+\end{proposition}
+\begin{proof}
+Set $h := (D/(D - 1))^D$. For $|q| = Q \ge Q_0$, we have $s_0 \ge 1 - 1/Q_0 - \delta/\Delta$ and $Q(1 - 1/Q_0)^D \ge Q_0(1 - 1/Q_0)^D$. The first inequality of~\eqref{eq:girthcond} is equivalent to $Q s_0^D \ge L D^D / (D - 1)^{D - 1}$, which holds with uniform strict slack at $L = 1$, $\delta = 0$ by~\eqref{eq:finitegirth}. Choosing $L > 1$ sufficiently close to $1$ and $\delta > 0$ sufficiently small preserves this inequality uniformly for all $Q \ge Q_0$, after which the second inequality of~\eqref{eq:girthcond} holds for all sufficiently large $g$. Exact integer checks in \texttt{verify.py} verify~\eqref{eq:finitegirth} for all six tabulated values (improving the entries $1.944, 2.364, 2.612, 2.776, 3.348, 3.547$ in Table~2 of~\cite{br26}).
+\end{proof}
+
+\section{Companion verification and closing remarks}\label{sec:verification}
+
+\paragraph{Companion verification.}
+The accompanying standard-library Python script \texttt{verify.py} serves as a companion exact-rational parameter certificate and finite-instance sanity checker; the analytical reductions, combinatorial bijections, convexity arguments, and graph-size inductions are proved in Sections~\ref{sec:identities}--\ref{sec:largegirth}. No certificate decision in \texttt{verify.py} uses floating-point arithmetic: all scalar inequalities in Theorems~\ref{thm:general}--\ref{thm:largegirth} and Proposition~\ref{prop:finitegirth} (including degree-40 rational exponential enclosures, the continuum claw-free envelope, Table~1 comparisons against~\cite{br26,fp26}, and the exact comparison $3.590 < \exp_{\mathrm{lower}}(1 + 1/3.590)$) are verified in \texttt{fractions.Fraction}. In addition, the script computes ground-truth chromatic polynomials over exact Gaussian rationals $\Q[i]$ via independent-set partition enumeration and counts acyclic orientations exhaustively, independently confirming~\eqref{eq:incexc}, \eqref{eq:conv}, Proposition~\ref{prop:forests}, \eqref{eq:pairhit}, \eqref{eq:paircenter}, complex-circle invariants on ten benchmark graphs (including eight claw-free graphs), and $171$ exact private-weight states verifying~\eqref{eq:sec5inv}, \eqref{eq:Dvexp}, and~\eqref{eq:shift} under $\Delta = 100$.
+
+\paragraph{Author contributions and use of AI.}
+Peiwei Wu and Qian Peng conceived the research program, posed the chromatic zero-free disk problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{19}
+
+\bibitem{bar16}
+A.~Barvinok. \href{https://doi.org/10.1007/978-3-319-51829-9}{\emph{Combinatorics and Complexity of Partition Functions}}. Algorithms and Combinatorics \textbf{30}, Springer, Cham, 2016.
+
+\bibitem{br26}
+F.~Bencs and G.~Regts. \href{https://arxiv.org/abs/2505.04366}{Improved bounds on the zeros of the chromatic polynomial of graphs and claw-free graphs}. arXiv:2505.04366 (2026).
+
+\bibitem{bds72}
+N.~L. Biggs, R.~M. Damerell, and D.~A. Sands. \href{https://doi.org/10.1016/0095-8956(72)90016-0}{Recursive families of graphs}. \emph{J. Combin. Theory Ser. B} \textbf{12}(2) (1972), 123--131.
+
+\bibitem{brw94}
+F.~Brenti, G.~F. Royle, and D.~G. Wagner. \href{https://doi.org/10.4153/CJM-1994-002-3}{Location of zeros of chromatic and related polynomials of graphs}. \emph{Canad. J. Math.} \textbf{46}(1) (1994), 55--80.
+
+\bibitem{fp08}
+R.~Fern\'andez and A.~Procacci. \href{https://doi.org/10.1017/S0963548307008681}{Regions without complex zeros for chromatic polynomials on graphs with bounded degree}. \emph{Combin. Probab. Comput.} \textbf{17}(2) (2008), 225--238.
+
+\bibitem{fjp26}
+P.~M.~S. Fialho, E.~Juliano, and A.~Procacci. \href{https://doi.org/10.1016/j.disc.2025.114825}{On the zero-free region for the chromatic polynomial of graphs with maximum degree $\Delta$ and girth $g$}. \emph{Discrete Math.} \textbf{349}(3) (2026), Paper No.~114825, 15~pp.
+
+\bibitem{fp26}
+P.~M.~S. Fialho and A.~Procacci. \href{https://arxiv.org/abs/2601.06918}{On the zero-free region for the chromatic polynomial of claw-free graphs with and without induced square and induced diamond}. arXiv:2601.06918 (2026).
+
+\bibitem{gz83}
+C.~Greene and T.~Zaslavsky. \href{https://doi.org/10.1090/S0002-9947-1983-0712251-1}{On the interpretation of Whitney numbers through arrangements of hyperplanes, zonotopes, non-Radon partitions, and orientations of graphs}. \emph{Trans. Amer. Math. Soc.} \textbf{280}(1) (1983), 97--126.
+
+\bibitem{jac03}
+B.~Jackson. \href{https://doi.org/10.1007/s00022-003-1694-y}{Zeros of chromatic and flow polynomials of graphs}. \emph{J. Geom.} \textbf{76} (2003), 95--109.
+
+\bibitem{js10}
+B.~Jackson and A.~D. Sokal. \href{https://doi.org/10.37236/371}{Maxmaxflow and counting subgraphs}. \emph{Electron. J. Combin.} \textbf{17}(1) (2010), Research Paper~99, 46~pp.
+
+\bibitem{jpr24}
+M.~Jenssen, V.~Patel, and G.~Regts. \href{https://doi.org/10.1016/j.jctb.2024.06.004}{Improved bounds for the zeros of the chromatic polynomial via Whitney's broken circuit theorem}. \emph{J. Combin. Theory Ser. B} \textbf{169} (2024), 233--252.
+
+\bibitem{pr17}
+V.~Patel and G.~Regts. \href{https://doi.org/10.1137/16M1101003}{Deterministic polynomial-time approximation algorithms for partition functions and graph polynomials}. \emph{SIAM J. Comput.} \textbf{46}(6) (2017), 1893--1919.
+
+\bibitem{roy09}
+G.~F. Royle. \href{https://doi.org/10.1017/CBO9781107325975.011}{Recent results on chromatic and flow roots of graphs and matroids}. In \emph{Surveys in Combinatorics 2009}, LMS Lecture Note Ser.~\textbf{365}, Cambridge Univ. Press, 2009, pp.~289--327.
+
+\bibitem{rs15}
+G.~F. Royle and A.~D. Sokal. \href{https://doi.org/10.1137/130926167}{Linear bound in terms of maxmaxflow for the chromatic roots of series-parallel graphs}. \emph{SIAM J. Discrete Math.} \textbf{29}(4) (2015), 2117--2159.
+
+\bibitem{sokal01}
+A.~D. Sokal. \href{https://doi.org/10.1017/S0963548300004612}{Bounds on the complex zeros of (di)chromatic polynomials and Potts-model partition functions}. \emph{Combin. Probab. Comput.} \textbf{10}(1) (2001), 41--77.
+
+\bibitem{sokal05}
+A.~D. Sokal. \href{https://doi.org/10.1017/CBO9780511734885.009}{The multivariate Tutte polynomial (alias Potts model) for graphs and matroids}. In \emph{Surveys in Combinatorics 2005}, LMS Lecture Note Ser.~\textbf{327}, Cambridge Univ. Press, 2005, pp.~173--226.
+
+\end{thebibliography}
+
+\end{document}

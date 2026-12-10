@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "Please cite the preprint using the preferred citation below."
+title: "Improved zero-free disks for chromatic polynomials via centered forest cancellation and private-color weights"
+authors:
+  - family-names: "Wu"
+    given-names: "Peiwei"
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: "Peng"
+    given-names: "Qian"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: "qianpeng@student.unimelb.edu.au"
+version: "1.0.0"
+date-released: "2026-12-11"
+doi: "10.5281/zenodo.25068878"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25068877"
+    description: "Concept DOI for all versions"
+repository-code: "https://github.com/zxcipo753/chromatic-polynomial-zero-free-disks-below-four-delta"
+url: "https://doi.org/10.5281/zenodo.25068878"
+license: CC-BY-4.0
+preferred-citation:
+  type: unpublished
+  title: "Improved zero-free disks for chromatic polynomials via centered forest cancellation and private-color weights"
+  authors:
+    - family-names: "Wu"
+      given-names: "Peiwei"
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - family-names: "Peng"
+      given-names: "Qian"
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+      email: "qianpeng@student.unimelb.edu.au"
+  year: 2026
+  month: 12
+  publisher:
+    name: Zenodo
+  doi: "10.5281/zenodo.25068878"
+  url: "https://doi.org/10.5281/zenodo.25068878"
+  notes: "Preprint"
